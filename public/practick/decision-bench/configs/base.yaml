@@ -1,0 +1,51 @@
+seed: 42
+
+data:
+  path: data/raw/dataset.csv          # TODO: твой файл
+  text_col: text                      # TODO
+  label_col: label                    # TODO
+  json_cols: []
+  test_size: 0.15
+  val_size: 0.15
+  stratify: true
+
+schema:
+  labels: []                          # заполнит 01
+  task: choice
+
+timing:
+  warmup_iters: 20
+  measure_iters: 200
+  repeats: 5
+  batch_size_latency: 1
+  batch_sizes_throughput: [1, 8, 16, 32, 64]
+
+calibration:
+  method: temperature
+  fit_on: val
+
+thresholds:
+  tau_grid: [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.975, 0.99]
+
+models:
+  zero_shot:
+    - kind: nli
+      name: deberta-v3-nli
+      model_name: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli   # TODO: под RU можно mDeBERTa
+      template: "Этот текст про {}."
+    - kind: rerank
+      name: bge-reranker
+      model_name: BAAI/bge-reranker-v2-m3
+    - kind: emb_logreg
+      name: rubert-emb-logreg
+      model_name: cointegrated/rubert-tiny2                     # TODO: под домен
+    - kind: emb_knn
+      name: rubert-emb-knn
+      model_name: cointegrated/rubert-tiny2
+    - kind: slm
+      name: qwen2.5-1.5b
+      model_name: Qwen/Qwen2.5-1.5B-Instruct
+      use_vllm: true
+  reference:                            # fallback, если Jev недоступен
+    kind: best_finetuned                # заполнит 03; в 02 просто помечаем
+    name: reference_placeholder

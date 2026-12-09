@@ -1,0 +1,3 @@
+model,accuracy,f1_macro,latency_p50_ms
+NLI-DeBERTa (Zero-Shot),1.0,1.0,1461.2
+RuBERT + LogReg (Baseline),1.0,1.0,0.01
